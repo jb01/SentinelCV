@@ -1,6 +1,18 @@
 # SentinelCV
 
-Protótipo da disciplina Visão Computacional (PPGTI3007) para detectar pessoas diante de uma estação de trabalho. Nesta etapa, a aplicação apenas apresenta as detecções; não bloqueia a sessão.
+### EM DESENVOLVIMENTO DO TEXTO /////////
+
+## Introdução: Apresentação clara do problema abordado e da aplicação desenvolvida.
+● Desenvolvimento / Técnicas Utilizadas: Descrição detalhada das técnicas, algoritmos e
+métodos utilizados para resolver o problema.
+● Resultados: Apresentação dos resultados obtidos, incluindo métricas de desempenho,
+análise crítica e conclusões.
+
+
+
+
+
+Protótipo da disciplina Visão Computacional (PPGTI3007) para detectar pessoas diante de uma estação de trabalho.
 
 ## Execução
 

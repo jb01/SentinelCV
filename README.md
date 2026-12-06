@@ -1,137 +1,59 @@
-# SentinelCV
+**UNIVERSIDADE FEDERAL DO RIO GRANDE DO NORTE**<br>
+**PROGRAMA DE PÓS-GRADUAÇÃO EM TECNOLOGIA DA INFORMAÇÃO**
 
-### EM DESENVOLVIMENTO DO TEXTO /////////
-
-## Introdução: Apresentação clara do problema abordado e da aplicação desenvolvida.
-● Desenvolvimento / Técnicas Utilizadas: Descrição detalhada das técnicas, algoritmos e
-métodos utilizados para resolver o problema.
-● Resultados: Apresentação dos resultados obtidos, incluindo métricas de desempenho,
-análise crítica e conclusões.
+**PPGTI3007 - VISÃO COMPUTACIONAL - T01 (2026.2)**
 
 
+**Avaliação final: Projeto SentinelCV**<br>
+**Josemberg Borges**
 
 
+## Introdução
 
-Protótipo da disciplina Visão Computacional (PPGTI3007) para detectar pessoas diante de uma estação de trabalho.
+A Segurança da Informação é uma disciplina multidimensional que envolve ferramentas, processos e comportamento humano. No que se refere ao fator humano, um dos principais desafios consiste em estabelecer uma cultura organizacional de segurança e desenvolver hábitos individuais que contribuam para a proteção das informações.
 
-## Execução
+Mesmo ambientes computacionais que dispõem de recursos avançados de segurança podem apresentar vulnerabilidades quando um usuário se ausenta do local e deixa sua estação de trabalho desbloqueada. Nessas circunstâncias, informações potencialmente sigilosas podem ser acessadas por pessoas não autorizadas, comprometendo, no mínimo, o princípio da confidencialidade.
 
-Com o ambiente virtual existente e as dependências já disponíveis, execute na raiz do projeto:
+Diante desse problema e das possibilidades proporcionadas pela Visão Computacional, buscou-se desenvolver e avaliar um software experimental com o objetivo de bloquear automaticamente a sessão do usuário ao identificar sua ausência da estação de trabalho. A solução utiliza a própria webcam do computador e técnicas de detecção de presença humana, empregando o modelo de inteligência artificial YOLO26n, especializado em detecção de objetos.
 
-```bash
-.venv/bin/python main.py
-```
+## Desenvolvimento
 
-Pressione **Q** para sair. A câmera é liberada também em caso de erro. O modelo `yolo26n.pt` deve estar disponível localmente; se não estiver, a Ultralytics pode tentar baixá-lo na primeira execução. Os pesos `*.pt` são ignorados pelo Git. Nenhum quadro é salvo ou enviado pela aplicação.
+Para o desenvolvimento do software foi utilizada a linguagem de programação Python, tendo como principais recursos as bibliotecas OpenCV, Ultralytics e PyTorch. O OpenCV foi utilizado para captura das imagens da webcam, manipulação e apresentação dos elementos gráficos. Para a detecção de pessoas foi utilizado o modelo pré-treinado YOLO26n, por meio da biblioteca Ultralytics, tendo o PyTorch como responsável pelo processamento da rede neural.
 
-O detector usa o modelo pré-treinado no COCO, classe `person` (0), CPU, tamanho de inferência 320 e confiança mínima 0,50. A inferência recebe o quadro original; as caixas são exibidas em suas coordenadas originais. A latência mede a chamada ao modelo, incluindo seu pré e pós-processamento; o FPS é calculado pela média dos intervalos dos últimos 30 quadros processados. Os parâmetros do detector podem ser alterados no construtor de `Detector`.
+Inicialmente, buscou-se avaliar a capacidade do modelo de detectar a presença humana através das imagens capturadas pela webcam, que tivecem confiança ajustada a igual ou superior a 50%. Durante os primeiros testes, observou-se que apenas a detecção de pessoas não seria suficiente para atender ao objetivo do trabalho, uma vez que pessoas posicionadas ao fundo do ambiente também eram detectadas, mesmo sem ocupar a estação de trabalho.
 
-## Testes
+Diante desse problema, utilizou-se a técnica de Região de Interesse (ROI), associada à filtragem geométrica das caixas delimitadoras (bounding boxes). Foram estabelecidos como critérios de validação que o centro da caixa delimitadora estivesse dentro da região de interesse e que sua área correspondesse a pelo menos 20% da área total da imagem.
 
-```bash
-.venv/bin/python -m pytest -q
-```
+Também foi implementado um temporizador de ausência de 10 segundos, buscando evitar que falhas momentâneas na detecção ou movimentos naturais do usuário provocassem bloqueios indevidos da estação de trabalho.
 
-Os testes simulam o modelo e não precisam de câmera nem de download de pesos.
+Considerando que o software poderá ser executado continuamente, buscou-se reduzir o consumo de recursos computacionais. Para isso, foi estabelecida uma resolução de inferência de 320 pixels, com processamento exclusivamente em CPU. Posteriormente, reduziu-se a frequência de inferência de aproximadamente 30 para 2 quadros por segundo (FPS), eliminando também a necessidade de utilização da interface gráfica durante a operação, sem comprometer a acuracia dos experimentos.
+
+Para avaliar o software foram estabelecidos três cenários experimentais: presença de uma pessoa na estação de trabalho (M1), ausência de pessoas no ambiente (M2) e presença de uma pessoa ao fundo do ambiente, sem ocupar a estação de trabalho (M3). Foram realizados três experimentos para cada cenário, com duração de 30 segundos cada.
+
+## Resultados
+
+Nos nove experimentos realizados foram processados 7.042 quadros. A aplicação dos filtros geométricos permitiu aumentar a acurácia de 61,20% para 88,82%, a precisão de 37,93% para 73,93% e a especificidade de 49,16% para 91,05%. Também foi observada uma redução de 82,39% na quantidade de falsos positivos. Esses resultados foram obtidos principalmente na maior exclusão da presença de pessoas afastadas da maquina.
+
+Por outro lado, observou-se uma redução do recall de 99,94% para 81,68%, demonstrando que os critérios estabelecidos para reduzir as detecções indevidas também descartaram algumas detecções legítimas. Nesse sentido, a utilização do temporizador de ausência mostrou-se importante para tolerar falhas momentâneas na detecção.
+
+Com relação ao consumo de recursos computacionais, a execução do software a 2 FPS permitiu reduzir o consumo médio de CPU de 28,01% para 3,22%, representando uma redução de 88,52%. O consumo médio de memória RAM passou de 462,03 MiB para 430,43 MiB. A latência média de detecção passou de 14,49 para 21,43 milissegundos, mantendo-se adequada à frequência de inferência estabelecida.
+
+Durante os testes exploratórios também foram identificadas algumas limitações do modelo, como a detecção de bonecas e fotografias como pessoas. Observou-se ainda que pessoas posicionadas ao fundo do ambiente apresentavam variações nos níveis de confiança da detecção quando os braços eram abertos, provavelmente quando isso ocorria o bounding boxes superava os 20% da imagem.
+
+## Conclusões e trabalhos futuros
+
+Os resultados obtidos demonstram a viabilidade da utilização da Visão Computacional como recurso complementar à Segurança da Informação, principalmente nos processos que dependem de ações humanas e que, com o passar do tempo, podem ser negligenciadas ou deixar de ser realizadas pelos usuários, como é o caso apresentado neste trabalho.
+
+Observa-se a oportunidade de expandir o trabalho com a utilização do reconhecimento facial como mecanismo complementar de autenticação, associado, por exemplo, ao reconhecimento de impressões digitais. Nesse contexto, seria possível buscar uma melhor relação entre usabilidade e segurança da informação.
+
+Algumas limitações identificadas durante os experimentos, como a detecção de bonecas, fotografias e pessoas distantes da estação de trabalho, evidenciam a necessidade de aprimoramento da solução. Para isso, sugere-se o refinamento do modelo YOLO26n através de fine-tuning, a utilização de técnicas mais precisas de delimitação dos objetos detectados e o aprimoramento dos parâmetros de filtragem, como a região de interesse (ROI), a área relativa das caixas delimitadoras e o limiar de confiança do modelo. Também seria oportuno avaliar técnicas de detecção de vivacidade humana.
+
+Por fim, sugere-se a realização de experimentos em ambientes reais, considerando diferentes condições de luminosidade, modelos de webcams e computadores com diversas configurações de hardware. A realização de pesquisas com os usuários do sistema também poderá contribuir para avaliar sua aceitação e usabilidade. Esses estudos poderão auxiliar na evolução do protótipo para um produto mínimo viável (MVP), considerando os requisitos necessários para sua futura utilização em ambientes de produção.
 
 ## Referência
 
-MAIA, Helton. [Deep Learning — Teoria e Prática, capítulo 4: Visão Computacional](https://heltonmaia.com/deeplearning/chapters/ch4/ch4.html). Exemplos de YOLO26n pré-treinado no COCO, inferência em quadros OpenCV e formatos `xyxy`, `xywh` e `xywhn`.
+MAIA, Helton. [Deep Learning — Teoria e Prática, capítulo 4: Visão Computacional](https://heltonmaia.com/deeplearning/chapters/ch4/ch4.html).
 
-## Experimentos de desempenho
 
-Para coletar métricas, execute, por exemplo:
 
-```bash
-.venv/bin/python main.py --benchmark --duration 60 --scenario sala-vazia
-.venv/bin/python main.py --benchmark --duration 60 --scenario pessoa-presente
-```
 
-A duração é em segundos e vale para a coleta após cinco segundos de aquecimento. O experimento encerra automaticamente após um quadro completo atingir a duração; Q encerra antes e exporta os dados parciais. Cada execução produz um CSV e um JSON com nomes exclusivos em `results/`. Use identificadores de cenário sem dados pessoais. O JSON registra o motivo do encerramento e os parâmetros e versões do ambiente.
-
-O tempo de processamento de cada quadro inclui captura, inferência, desenho, exibição e espera da tecla. O FPS instantâneo é o inverso desse tempo; o FPS médio é o número de amostras dividido pelo tempo decorrido entre o início do primeiro e o fim do último quadro coletado. A duração efetiva pode ultrapassar a solicitada pelo tempo do último quadro. O percentil 95 usa interpolação linear e o desvio padrão é populacional. A confiança média considera a maior confiança de cada quadro com presença; quadros sem detecção têm confiança vazia no CSV. Caso não haja amostras, estatísticas indefinidas aparecem como `null` no JSON.
-
-## Filtragem geométrica
-
-Por padrão, uma pessoa é considerada válida quando sua caixa ocupa pelo menos 20% do quadro e seu centro está dentro da ROI normalizada `(0.15, 0.20, 0.85, 1.00)`, incluindo as bordas. A ROI é desenhada em azul, as caixas válidas em verde e as descartadas em cinza. A área é uma proporção da imagem, não uma estimativa de distância física.
-
-```bash
-.venv/bin/python main.py --min-area 0.20 --roi 0.15 0.20 0.85 1.00
-.venv/bin/python main.py --no-roi
-.venv/bin/python main.py --benchmark --duration 30 --scenario filtrado
-.venv/bin/python main.py --benchmark --duration 30 --scenario baseline --no-roi
-```
-
-`--no-roi` desativa os dois critérios geométricos; o detector continua restrito à classe pessoa. O JSON registra os parâmetros e as taxas de presença bruta e válida. No CSV, `detalhes_deteccoes` é uma lista JSON, na ordem das detecções, com coordenadas normalizadas `xywhn` (centro, largura, altura), área relativa, confiança e lista de motivos de descarte. As estatísticas anteriores de presença e confiança continuam se referindo às detecções brutas. Uma lista vazia de motivos indica detecção válida. Experimentos anteriores não são alterados.
-
-## Controle de presença simulado
-
-O temporizador começa na primeira inferência sem presença válida, inclusive durante o aquecimento do benchmark. Após 10 segundos contínuos (configuráveis com `--absence-time`), a aplicação registra `BLOQUEIO SIMULADO` e permanece nesse estado até a tecla **R** reinicializar o controlador. A tecla **Q** encerra a aplicação. Uma detecção descartada não reinicia o temporizador, e falhas são tratadas como erros. Nenhum bloqueio real é executado.
-
-```bash
-.venv/bin/python main.py --absence-time 10
-.venv/bin/python main.py --benchmark --duration 30 --scenario teste-presenca --absence-time 10
-```
-
-Nos novos CSVs, `solicitacao_bloqueio` indica o quadro do evento e `instante_solicitacao_s` registra o instante em segundos desde o início do benchmark, inclusive durante o aquecimento. O instante permanece disponível nos quadros posteriores até a reinicialização. O tempo de ausência para de crescer na solicitação. O benchmark continua após o bloqueio simulado.
-
-## Bloqueio de sessão
-
-Por padrão, o bloqueio permanece simulado:
-
-```bash
-.venv/bin/python main.py --absence-time 10
-```
-
-Para habilitar explicitamente uma solicitação real na sessão gráfica que executa a aplicação:
-
-```bash
-.venv/bin/python main.py --lock-enabled --absence-time 10
-```
-
-Após o limite, a aplicação executa `loginctl lock-session`, consulta `LockedHint` da mesma sessão e libera a câmera antes de encerrar. Um retorno bem-sucedido indica que a solicitação foi aceita; a consulta imediata pode não confirmar que a tela efetivamente bloqueou. Inicie a aplicação novamente depois de desbloquear a sessão. Em caso de falha de captura ou inferência, é feita uma única solicitação preventiva; em simulação, ela também é simulada. `--lock-enabled` não pode ser usado com `--benchmark`. Os eventos operacionais são gravados em `logs/sentinelcv.log`.
-
-Valide primeiro em modo simulado, incluindo o retorno antes do prazo. Para validar o modo real, execute-o de um terminal da própria sessão gráfica e afaste-se até o limite; confira se a tela realmente bloqueou e se a câmera foi liberada. A aceitação do comando ou `LockedHint` isoladamente não substitui essa verificação funcional.
-
-Referência técnica: [documentação oficial do loginctl](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html).
-
-### Configuração e interface
-
-O arquivo `config.yaml` na raiz reúne os parâmetros da câmera, inferência, ROI,
-temporizador, segurança, benchmark e logs. Para usar outro arquivo, execute
-`.venv/bin/python main.py --config caminho/config.yaml`. As opções informadas na
-linha de comando prevalecem sobre o YAML. O bloqueio real exige explicitamente
-`--lock-enabled`, mesmo que o YAML contenha `security.lock_enabled: true`; ele
-não pode ser combinado com `--benchmark`. A política `security.fail_safe`
-controla a solicitação preventiva em falhas de captura ou inferência.
-
-O benchmark usa por padrão 5 segundos de aquecimento e 30 segundos de coleta;
-os novos resumos JSON incluem a configuração efetiva. Os arquivos existentes
-não são alterados. A janela apresenta vídeo e indicadores separados. Use **Q**
-para sair, **H** para alternar a ajuda e **R** para reiniciar o controlador no
-modo simulado, inclusive durante benchmark. Não há desbloqueio automático.
-
-### Execução contínua e medição de recursos
-
-`--headless` remove a janela e a renderização; encerre com Ctrl+C. A câmera
-continua ativa e seus indicadores físicos continuam sob controle do equipamento.
-`--inference-fps` limita o início das inferências usando relógio monotônico;
-uma thread de captura descarta quadros antigos. `--cpu-threads` ajusta as
-threads do PyTorch. Os padrões, configuráveis em `runtime`, mantêm a execução
-anterior (sem limite, janela ativa e threads padrão do PyTorch).
-
-`--resource-benchmark` mede o processo com psutil e grava novos arquivos CSV e
-JSON em `results/`. A coleta padrão é de uma amostra por segundo, incluindo a
-inicialização; sem `--benchmark`, encerra após `--duration` segundos depois da
-abertura da câmera. CPU do processo pode ultrapassar 100%; a CPU normalizada é
-esse valor dividido pelo número de CPUs lógicas, não a utilização global da
-máquina. FPS e latência no resumo são médias das amostras periódicas. A variação
-de RSS é a diferença entre a última e a primeira amostra. O monitoramento também
-consome recursos e suas medições não são resultados científicos por si só.
-
-O relógio de ausência é monotônico e não conta quadros. Contudo, mudanças de
-presença só são observadas nas inferências: a detecção do retorno ou a solicitação
-de bloqueio podem atrasar até a próxima inferência, acrescida da latência de
-captura e processamento. Uma frequência menor reduz a resolução temporal e
-pode deixar eventos breves sem detecção. Tanto `--benchmark` quanto
-`--resource-benchmark` são incompatíveis com `--lock-enabled`.

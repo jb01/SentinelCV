@@ -26,7 +26,7 @@ Diante desse problema, utilizou-se a técnica de Região de Interesse (ROI), ass
 
 Também foi implementado um temporizador de ausência de 10 segundos, buscando evitar que falhas momentâneas na detecção ou movimentos naturais do usuário provocassem bloqueios indevidos da estação de trabalho.
 
-Considerando que o software poderá ser executado continuamente, buscou-se reduzir o consumo de recursos computacionais. Para isso, foi estabelecida uma resolução de inferência de 320 pixels, com processamento exclusivamente em CPU. Posteriormente, reduziu-se a frequência de inferência de aproximadamente 30 para 2 quadros por segundo (FPS), eliminando também a necessidade de utilização da interface gráfica durante a operação, sem comprometer a acuracia dos experimentos.
+Considerando que o software poderá ser executado continuamente, buscou-se reduzir o consumo de recursos computacionais. Para isso, foi estabelecida uma resolução de inferência de 320 pixels, com processamento exclusivamente em CPU. Posteriormente, reduziu-se a frequência de inferência de aproximadamente 30 para 2 quadros por segundo (FPS), sem comprometer a acuracia dos experimentos.
 
 Para avaliar o software foram estabelecidos três cenários experimentais: presença de uma pessoa na estação de trabalho (M1), ausência de pessoas no ambiente (M2) e presença de uma pessoa ao fundo do ambiente, sem ocupar a estação de trabalho (M3). Foram realizados três experimentos para cada cenário, com duração de 30 segundos cada.
 
